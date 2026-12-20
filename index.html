@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Incan Gold (ขุมทรัพย์อินคา) — Online Multiplayer</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div id="app">
@@ -34,7 +34,7 @@
           <div class="divider">หรือ</div>
           <div class="join-row">
             <input type="text" id="input-room-code" placeholder="รหัสห้อง (เช่น ABCD)" maxlength="6" />
-            <button id="btn-join-room" class="btn btn-secondary">เข้าห้อง</button>
+            <button id="btn-join-room" class="btn-secondary btn">เข้าห้อง</button>
           </div>
         </div>
         <p id="lobby-error" class="error-text"></p>
@@ -68,7 +68,7 @@
       <!-- Hazard Warning Bar -->
       <div id="hazard-tracker" class="hazard-tracker"></div>
 
-      <!-- Active Card Path -->
+      <!-- Active Card Path (wraps without horizontal scroll) -->
       <div class="path-container">
         <div id="temple-path" class="temple-path"></div>
       </div>
@@ -106,17 +106,19 @@
       </div>
     </section>
   </div>
+
   <!-- Card Reveal / Review Modal -->
   <div id="card-modal" class="card-modal hidden" role="dialog" aria-modal="true">
     <div id="card-modal-box" class="card-modal-box">
       <button id="btn-close-modal" class="modal-close" aria-label="Close">✕</button>
-      <div id="modal-badge" class="modal-badge">การ์ดที่เปิดได้</div>
+      <div id="modal-badge" class="modal-badge">การ์ดที่เพิ่งเปิด!</div>
       <div id="modal-icon" class="modal-icon">💎</div>
       <h2 id="modal-title">สมบัติ</h2>
       <p id="modal-detail" class="modal-detail"></p>
       <button id="btn-modal-ok" class="btn btn-primary">ตกลง</button>
     </div>
   </div>
+
   <script type="module" src="./app.js"></script>
 </body>
 </html>
