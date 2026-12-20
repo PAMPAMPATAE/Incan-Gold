@@ -6,6 +6,7 @@
   --gem: #38bdf8;
   --danger: #ef4444;
   --safe: #22c55e;
+  --revealed-edge: #6b7280;
   --text: #f8f5f0;
   --muted: #a89f96;
   --radius: 14px;
@@ -145,13 +146,18 @@ input[type="text"] {
   border: 2px solid #4a3e34;
   background: var(--surface-2);
   cursor: pointer;
-  transition: transform 0.14s ease;
+  transition: transform 0.14s ease, border-color 0.25s ease;
 }
 .quest-card:hover { transform: translateY(-2px); }
 
 .quest-card.treasure { border-color: var(--gem); background: linear-gradient(160deg, #163042, #1e293b); }
 .quest-card.hazard { border-color: var(--danger); background: linear-gradient(160deg, #421818, #241313); }
 .quest-card.artifact { border-color: var(--gold); background: linear-gradient(160deg, #453312, #231b0b); }
+
+/* Grey edge once the card is revealed / known */
+.quest-card.revealed {
+  border-color: var(--revealed-edge);
+}
 
 .card-icon { font-size: 1.55rem; line-height: 1; }
 .card-title { font-weight: 700; font-size: 0.76rem; line-height: 1.15; }
@@ -266,11 +272,17 @@ input[type="text"] {
   padding: 24px 22px;
   text-align: center;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  transition: border-color 0.25s ease;
 }
 
 .card-modal-box.treasure { border-color: var(--gem); }
 .card-modal-box.hazard   { border-color: var(--danger); }
 .card-modal-box.artifact { border-color: var(--gold); }
+
+/* Grey edge on popup & revealed card front once revealed */
+.card-modal-box.is-revealed {
+  border-color: var(--revealed-edge);
+}
 
 .modal-close {
   position: absolute;
@@ -319,6 +331,7 @@ input[type="text"] {
   justify-content: center;
   padding: 16px;
   border: 2px solid rgba(245, 185, 66, 0.55);
+  transition: border-color 0.25s ease;
 }
 
 .flip-back {
@@ -365,6 +378,10 @@ input[type="text"] {
 .card-modal-box.artifact .flip-front {
   border-color: var(--gold);
   background: linear-gradient(160deg, #453312, #231b0b);
+}
+
+.card-modal-box.is-revealed .flip-front {
+  border-color: var(--revealed-edge);
 }
 
 .flip-front .modal-icon {
