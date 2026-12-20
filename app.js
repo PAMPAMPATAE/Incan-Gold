@@ -70,12 +70,16 @@ function subscribeToRoom(roomCode) {
           newestCard.type === "hazard" &&
           path.slice(0, -1).some((c) => c.type === "hazard" && c.hazardType === newestCard.hazardType);
 
-        openCardModal(newestCard, { isReplay: false, isDuplicateHazard: priorSameHazard });
-
-        clearTimeout(modalAutoCloseTimer);
-        if (newestCard.type !== "hazard") {
-          modalAutoCloseTimer = setTimeout(() => closeCardModal(), 2200);
-        }
+        openCardModal(newestCard, {
+          isReplay: false,
+          isDuplicateHazard: priorSameHazard,
+          onRevealComplete: () => {
+            clearTimeout(modalAutoCloseTimer);
+            if (newestCard.type !== "hazard") {
+              modalAutoCloseTimer = setTimeout(() => closeCardModal(), 1800);
+            }
+          }
+        });
       }
 
       renderGameBoard(latestRoom, myPlayerId, animatedIds);
