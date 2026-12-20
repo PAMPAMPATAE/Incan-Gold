@@ -1,15 +1,5 @@
 import { getPlayerTotalScore } from "./gameLogic.js";
 
-function getHazardAnimClass(card) {
-  if (card.type !== "hazard" || !card.hazardType) return "";
-  return `anim-${card.hazardType}`;
-}
-
-export function showView(viewId) {
-  document.querySelectorAll(".view").forEach((el) => el.classList.add("hidden"));
-  document.getElementById(viewId).classList.remove("hidden");
-}
-
 let flipTimer = null;
 let hazardAnimTimer = null;
 let revealDoneTimer = null;
@@ -18,6 +8,16 @@ function clearRevealTimers() {
   clearTimeout(flipTimer);
   clearTimeout(hazardAnimTimer);
   clearTimeout(revealDoneTimer);
+}
+
+function getHazardAnimClass(card) {
+  if (card.type !== "hazard" || !card.hazardType) return "";
+  return `anim-${card.hazardType}`;
+}
+
+export function showView(viewId) {
+  document.querySelectorAll(".view").forEach((el) => el.classList.add("hidden"));
+  document.getElementById(viewId).classList.remove("hidden");
 }
 
 export function openCardModal(
@@ -35,12 +35,10 @@ export function openCardModal(
   const detail = document.getElementById("modal-detail");
   const okBtn = document.getElementById("btn-modal-ok");
 
-  // Reset classes & animation state cleanly
   box.className = `card-modal-box ${card.type}`;
   flipInner.style.transition = "none";
   flipInner.classList.remove("is-flipped");
 
-  // Populate front face
   if (card.type === "treasure") {
     icon.textContent = "💎";
     title.textContent = `สมบัติ ${card.value} เม็ด`;
@@ -64,7 +62,6 @@ export function openCardModal(
 
   modal.classList.remove("hidden");
 
-  // Force reflow so the back face always renders first
   void flipInner.offsetWidth;
   flipInner.style.transition = "";
 
@@ -77,7 +74,7 @@ export function openCardModal(
     return;
   }
 
-  badge.textContent = "ทุกคนเลือกครบแล้ว! กำลังเปิดการ์ด...";
+  badge.textContent = "กำลังเปิดการ์ด...";
   detail.classList.add("is-hidden-detail");
   okBtn.disabled = true;
 
@@ -86,7 +83,7 @@ export function openCardModal(
 
     if (card.type === "hazard" && card.hazardType) {
       hazardAnimTimer = setTimeout(() => {
-        void box.offsetWidth; // Force reflow so repeated hazards re-animate
+        void box.offsetWidth;
         box.classList.add(`modal-anim-${card.hazardType}`);
       }, 300);
     }
@@ -163,7 +160,6 @@ export function renderGameBoard(room, myPlayerId, animatedCardIds = new Set()) {
   document.getElementById("path-leftover").textContent = pathLeftover;
   document.getElementById("path-artifacts").textContent = pathArtifacts;
 
-  // Hazard badges
   const hazardCounts = {};
   room.path.forEach((c) => {
     if (c.type === "hazard") hazardCounts[c.name] = (hazardCounts[c.name] || 0) + 1;
@@ -172,7 +168,6 @@ export function renderGameBoard(room, myPlayerId, animatedCardIds = new Set()) {
     .map(([name, count]) => `<span class="hazard-badge">⚠️ ${name}: ${count}/2</span>`)
     .join("");
 
-  // Cards on path (grey edges)
   document.getElementById("temple-path").innerHTML = room.path
     .map((c, idx) => {
       const animClass = animatedCardIds.has(c.id) ? getHazardAnimClass(c) : "";
@@ -206,7 +201,6 @@ export function renderGameBoard(room, myPlayerId, animatedCardIds = new Set()) {
 
   document.getElementById("game-message").textContent = room.message || "";
 
-  // Players strip (tent gold is blind for other players)
   document.getElementById("game-players").innerHTML = room.players
     .map((p) => {
       const isMe = p.id === myPlayerId;
@@ -238,7 +232,6 @@ export function renderGameBoard(room, myPlayerId, animatedCardIds = new Set()) {
     })
     .join("");
 
-  // Decision controls
   const decisionPanel = document.getElementById("decision-panel");
   const decisionStatus = document.getElementById("decision-status");
   if (room.phase === "deciding" && me && me.inTemple && !me.decision) {
@@ -255,7 +248,36 @@ export function renderGameBoard(room, myPlayerId, animatedCardIds = new Set()) {
     }
   }
 
-  // Host controls
+  const revealControls = document.getElementById("reveal-controls");
+  const btnShowChoices = document.getElementById("btn-show-choices");
+  const btnRevealCard = document.getElementById("btn-reveal-card");
+  const choicesSummary = document.getElementById("choices-summary");
+
+  const revealedChoices = Array.isArray(room.lastChoices) ? room.lastChoices : [];
+  const showChoicesNow = room.phase === "revealingCard" && revealedChoices.length > 0;
+
+  revealControls.classList.toggle(
+    "hidden",
+    !(isHost && (room.phase === "revealingChoices" || room.phase === "revealingCard"))
+  );
+  btnShowChoices.classList.toggle("hidden", !(isHost && room.phase === "revealingChoices"));
+  btnRevealCard.classList.toggle("hidden", !(isHost && room.phase === "revealingCard"));
+
+  if (showChoicesNow) {
+    choicesSummary.classList.remove("hidden");
+    choicesSummary.innerHTML = revealedChoices
+      .map((entry) => {
+        const isReturn = entry.decision === "return";
+        const label = isReturn ? "⛺ กลับค่าย" : "🔦 สำรวจต่อ";
+        const prefix = entry.isBot ? "🤖 " : "";
+        return `<span class="choice-chip ${entry.decision}">${prefix}${entry.name}: ${label}</span>`;
+      })
+      .join("");
+  } else {
+    choicesSummary.classList.add("hidden");
+    choicesSummary.innerHTML = "";
+  }
+
   const hostControls = document.getElementById("host-controls");
   const btnNext = document.getElementById("btn-next-round");
   const btnFinish = document.getElementById("btn-finish-game");
