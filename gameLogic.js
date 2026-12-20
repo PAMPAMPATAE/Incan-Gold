@@ -50,7 +50,7 @@ export function createInitialGameState(players) {
   const initialState = {
     status: "playing",
     round: 1,
-    phase: "deciding", // deciding | roundEnd | gameOver
+    phase: "deciding",
     deck,
     path: [],
     removedHazards,
@@ -64,7 +64,6 @@ export function createInitialGameState(players) {
 export function prepareRoundDeck(roundNumber, removedHazards) {
   let deck = buildBaseDeck();
 
-  // Remove 1 copy of each hazard that collapsed previous temples
   const countsToRemove = {};
   removedHazards.forEach((h) => {
     countsToRemove[h] = (countsToRemove[h] || 0) + 1;
@@ -78,7 +77,6 @@ export function prepareRoundDeck(roundNumber, removedHazards) {
     return true;
   });
 
-  // Add artifacts up to the current round number
   const artifactsToAdd = ARTIFACTS.slice(0, roundNumber).map((a) => ({
     ...a,
     type: "artifact",
@@ -117,7 +115,6 @@ export function revealNextCard(state) {
     state.path.push(nextCard);
 
     if (duplicate) {
-      // Temple Collapse!
       state.players.forEach((p) => {
         if (p.inTemple) {
           p.roundGems = 0;
@@ -145,7 +142,6 @@ export function resolveTurnDecisions(state) {
   const staying = state.players.filter((p) => p.inTemple && p.decision === "continue");
 
   if (leaving.length > 0) {
-    // Calculate leftover gems on path
     let totalLeftover = 0;
     state.path.forEach((c) => {
       if (c.type === "treasure" && c.leftover > 0) {
@@ -154,9 +150,8 @@ export function resolveTurnDecisions(state) {
     });
 
     const bonusShare = Math.floor(totalLeftover / leaving.length);
-    let remainingAfterExit = totalLeftover % leaving.length;
+    const remainingAfterExit = totalLeftover % leaving.length;
 
-    // Reset card leftovers, keep un-split remainder on the last treasure card
     state.path.forEach((c) => {
       if (c.type === "treasure") c.leftover = 0;
     });
@@ -165,7 +160,6 @@ export function resolveTurnDecisions(state) {
       if (lastTreasure) lastTreasure.leftover = remainingAfterExit;
     }
 
-    // Claim artifacts if only ONE player leaves
     const claimedArtifacts = [];
     if (leaving.length === 1) {
       state.path.forEach((c) => {
