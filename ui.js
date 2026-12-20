@@ -1,8 +1,79 @@
 import { getPlayerTotalScore } from "./gameLogic.js";
 
+function getHazardAnimClass(card) {
+  if (card.type !== "hazard" || !card.hazardType) return "";
+  return `anim-${card.hazardType}`;
+}
+
 export function showView(viewId) {
   document.querySelectorAll(".view").forEach((el) => el.classList.add("hidden"));
   document.getElementById(viewId).classList.remove("hidden");
+}
+
+export function openCardModal(card, { isReplay = false, isDuplicateHazard = false } = {}) {
+  const modal = document.getElementById("card-modal");
+  const box = document.getElementById("card-modal-box");
+  const badge = document.getElementById("modal-badge");
+  const icon = document.getElementById("modal-icon");
+  const title = document.getElementById("modal-title");
+  const detail = document.getElementById("modal-detail");
+
+  box.className = `card-modal-box ${card.type}`;
+  if (card.type === "hazard" && card.hazardType) {
+    box.classList.add(`modal-anim-${card.hazardType}`);
+  }
+
+  badge.textContent = isReplay ? "ทบทวนการ์ดบนทาง" : "การ์ดที่เพิ่งเปิด!";
+
+  if (card.type === "treasure") {
+    icon.textContent = "💎";
+    title.textContent = `สมบัติ ${card.value} เม็ด`;
+    detail.textContent =
+      card.leftover > 0
+        ? `แบ่งให้ผู้สำรวจแล้ว ยังมีเศษเหลือบนทาง ${card.leftover} เม็ด`
+        : "แบ่งให้ผู้สำรวจในวิหารครบถ้วนแล้ว";
+  } else if (card.type === "artifact") {
+    icon.textContent = card.icon || "🗿";
+    title.textContent = `${card.name} (${card.value} แต้ม)`;
+    detail.textContent = card.claimed
+      ? "มีผู้สำรวจเก็บไปแล้ว"
+      : "ต้องออกจากวิหารคนเดียวถึงจะคว้าวัตถุโบราณนี้ได้!";
+  } else {
+    icon.textContent = card.icon || "⚠️";
+    title.textContent = `กับดัก: ${card.name}`;
+    detail.textContent = isDuplicateHazard
+      ? "💥 เจอซ้ำครั้งที่ 2! วิหารพังทลาย ทุกคนในวิหารเสียเพชรรอบนี้!"
+      : "⚠️ เจอครั้งแรก! ถ้าเจอซ้ำในวิหารนี้จะถล่มทันที";
+  }
+
+  modal.classList.remove("hidden");
+}
+
+export function closeCardModal() {
+  document.getElementById("card-modal").classList.add("hidden");
+}
+
+export function bindCardModalEvents(getPath) {
+  document.getElementById("btn-close-modal").addEventListener("click", closeCardModal);
+  document.getElementById("btn-modal-ok").addEventListener("click", closeCardModal);
+  document.getElementById("card-modal").addEventListener("click", (e) => {
+    if (e.target.id === "card-modal") closeCardModal();
+  });
+
+  document.getElementById("temple-path").addEventListener("click", (e) => {
+    const cardEl = e.target.closest(".quest-card");
+    if (!cardEl) return;
+    const idx = Number(cardEl.dataset.index);
+    const path = getPath() || [];
+    const card = path[idx];
+    if (!card) return;
+
+    const priorSameHazard =
+      card.type === "hazard" &&
+      path.slice(0, idx).some((c) => c.type === "hazard" && c.hazardType === card.hazardType);
+
+    openCardModal(card, { isReplay: true, isDuplicateHazard: priorSameHazard });
+  });
 }
 
 export function renderWaitingRoom(room, myPlayerId) {
@@ -25,7 +96,7 @@ export function renderWaitingRoom(room, myPlayerId) {
   document.getElementById("waiting-status").classList.toggle("hidden", isHost);
 }
 
-export function renderGameBoard(room, myPlayerId) {
+export function renderGameBoard(room, myPlayerId, animatedCardIds = new Set()) {
   const isHost = room.hostId === myPlayerId;
   const me = room.players.find((p) => p.id === myPlayerId);
 
@@ -48,10 +119,11 @@ export function renderGameBoard(room, myPlayerId) {
 
   // Cards on path
   document.getElementById("temple-path").innerHTML = room.path
-    .map((c) => {
+    .map((c, idx) => {
+      const animClass = animatedCardIds.has(c.id) ? getHazardAnimClass(c) : "";
       if (c.type === "treasure") {
         return `
-          <div class="quest-card treasure">
+          <div class="quest-card treasure ${animClass}" data-index="${idx}" title="คลิกเพื่อดูรายละเอียด">
             <div class="card-title">สมบัติ</div>
             <div class="card-icon">💎</div>
             <div class="card-title">${c.value} เม็ด</div>
@@ -60,7 +132,7 @@ export function renderGameBoard(room, myPlayerId) {
       }
       if (c.type === "artifact") {
         return `
-          <div class="quest-card artifact">
+          <div class="quest-card artifact ${animClass}" data-index="${idx}" title="คลิกเพื่อดูรายละเอียด">
             <div class="card-title">${c.name}</div>
             <div class="card-icon">${c.icon}</div>
             <div class="card-title">${c.value} แต้ม</div>
@@ -68,7 +140,7 @@ export function renderGameBoard(room, myPlayerId) {
           </div>`;
       }
       return `
-        <div class="quest-card hazard">
+        <div class="quest-card hazard ${animClass}" data-index="${idx}" title="คลิกเพื่อดูรายละเอียด">
           <div class="card-title">กับดัก</div>
           <div class="card-icon">${c.icon}</div>
           <div class="card-title">${c.name}</div>
@@ -79,13 +151,14 @@ export function renderGameBoard(room, myPlayerId) {
 
   document.getElementById("game-message").textContent = room.message || "";
 
-  // Players strip
+  // Players strip (tent gold is blind for other players)
   document.getElementById("game-players").innerHTML = room.players
     .map((p) => {
+      const isMe = p.id === myPlayerId;
       const classes = ["player-card"];
       if (!p.inTemple) classes.push("out");
       if (p.busted) classes.push("busted");
-      if (p.id === myPlayerId) classes.push("me");
+      if (isMe) classes.push("me");
 
       let statusText = "กำลังสำรวจ...";
       if (p.busted) statusText = "💥 วิหารพัง (เสียเพชร)";
@@ -93,12 +166,13 @@ export function renderGameBoard(room, myPlayerId) {
       else if (p.decision) statusText = "✅ เลือกแล้ว";
 
       const artTotal = (p.artifacts || []).reduce((s, a) => s + a.value, 0);
+      const tentDisplay = isMe ? `⛺ ${p.tentGems + artTotal}` : "⛺ ???";
 
       return `
         <div class="${classes.join(" ")}">
           <div class="p-head">
             <span>${p.isBot ? "🤖 " : ""}${p.name}</span>
-            <span>⛺ ${p.tentGems + artTotal}</span>
+            <span>${tentDisplay}</span>
           </div>
           <div class="p-stats">
             <span>ในมือ: ${p.roundGems}</span>
