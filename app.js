@@ -1,5 +1,11 @@
 import { db, doc, setDoc, getDoc, updateDoc, onSnapshot } from "./firebase.js";
-import { createInitialGameState, resolveTurnDecisions, startNextRound } from "./gameLogic.js";
+import {
+  createInitialGameState,
+  prepareChoicesReveal,
+  resolveTurnDecisions,
+  revealNextCard,
+  startNextRound
+} from "./gameLogic.js";
 import {
   showView,
   renderWaitingRoom,
@@ -117,7 +123,7 @@ async function handleHostAutomation(room) {
 
   const allDecided = activePlayers.every((p) => p.decision !== null);
   if (allDecided) {
-    const nextState = resolveTurnDecisions(structuredClone(room));
+    const nextState = prepareChoicesReveal(structuredClone(room));
     await updateDoc(doc(db, "incanRooms", currentRoomCode), nextState);
   }
 }
@@ -179,6 +185,18 @@ async function submitDecision(choice) {
 
 document.getElementById("btn-continue").addEventListener("click", () => submitDecision("continue"));
 document.getElementById("btn-return").addEventListener("click", () => submitDecision("return"));
+
+document.getElementById("btn-show-choices").addEventListener("click", async () => {
+  if (!latestRoom || latestRoom.hostId !== myPlayerId) return;
+  const resolved = resolveTurnDecisions(structuredClone(latestRoom));
+  await updateDoc(doc(db, "incanRooms", currentRoomCode), resolved);
+});
+
+document.getElementById("btn-reveal-card").addEventListener("click", async () => {
+  if (!latestRoom || latestRoom.hostId !== myPlayerId) return;
+  const nextState = revealNextCard(structuredClone(latestRoom));
+  await updateDoc(doc(db, "incanRooms", currentRoomCode), nextState);
+});
 
 document.getElementById("btn-next-round").addEventListener("click", async () => {
   if (!latestRoom) return;
