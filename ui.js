@@ -23,7 +23,7 @@ export function openCardModal(
   const detail = document.getElementById("modal-detail");
   const okBtn = document.getElementById("btn-modal-ok");
 
-  // Reset animations and revealed state
+  // Stay grey (no treasure/hazard/artifact edge) until flip finishes
   box.className = `card-modal-box ${card.type}`;
   flipInner.classList.remove("is-flipped");
   flipInner.style.transition = "none";
@@ -65,7 +65,7 @@ export function openCardModal(
     return;
   }
 
-  // Show card back first, then flip to reveal
+  // Show grey card back first, then flip to reveal
   badge.textContent = "ทุกคนเลือกครบแล้ว! กำลังเปิดการ์ด...";
   detail.classList.add("is-hidden-detail");
   okBtn.disabled = true;
@@ -161,7 +161,7 @@ export function renderGameBoard(room, myPlayerId, animatedCardIds = new Set()) {
     .map(([name, count]) => `<span class="hazard-badge">⚠️ ${name}: ${count}/2</span>`)
     .join("");
 
-  // Cards on path (grey revealed edge once known)
+  // Cards on path (grey edges)
   document.getElementById("temple-path").innerHTML = room.path
     .map((c, idx) => {
       const animClass = animatedCardIds.has(c.id) ? getHazardAnimClass(c) : "";
