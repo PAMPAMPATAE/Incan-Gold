@@ -263,14 +263,14 @@ input[type="text"] {
   background: var(--surface);
   border: 2px solid var(--gold);
   border-radius: 18px;
-  padding: 26px 22px;
+  padding: 24px 22px;
   text-align: center;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
 }
 
-.card-modal-box.treasure { border-color: var(--gem); background: linear-gradient(160deg, #163042, #1e293b); }
-.card-modal-box.hazard   { border-color: var(--danger); background: linear-gradient(160deg, #421818, #241313); }
-.card-modal-box.artifact { border-color: var(--gold); background: linear-gradient(160deg, #453312, #231b0b); }
+.card-modal-box.treasure { border-color: var(--gem); }
+.card-modal-box.hazard   { border-color: var(--danger); }
+.card-modal-box.artifact { border-color: var(--gold); }
 
 .modal-close {
   position: absolute;
@@ -283,9 +283,99 @@ input[type="text"] {
   cursor: pointer;
 }
 
-.modal-badge { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
-.modal-icon { font-size: 4rem; margin: 6px 0 12px; }
-.modal-detail { color: var(--text); font-size: 0.95rem; margin: 10px 0 18px; line-height: 1.45; }
+.modal-badge { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+.modal-detail { color: var(--text); font-size: 0.94rem; margin: 10px 0 16px; line-height: 1.45; transition: opacity 0.25s ease; }
+.modal-detail.is-hidden-detail { opacity: 0.35; }
+
+/* 3D Card Flip inside Modal */
+.flip-stage {
+  width: 190px;
+  height: 225px;
+  margin: 6px auto 10px;
+  perspective: 900px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border: 2px solid rgba(245, 185, 66, 0.55);
+}
+
+.flip-back {
+  background:
+    radial-gradient(circle at center, rgba(245, 185, 66, 0.22), transparent 65%),
+    repeating-linear-gradient(
+      45deg,
+      #2b2117,
+      #2b2117 10px,
+      #1f1710 10px,
+      #1f1710 20px
+    );
+  box-shadow: inset 0 0 0 2px rgba(245, 185, 66, 0.25);
+}
+
+.back-emblem {
+  font-size: 3.4rem;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+}
+
+.back-label {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.flip-front {
+  transform: rotateY(180deg);
+  background: var(--surface-2);
+}
+
+.card-modal-box.treasure .flip-front {
+  border-color: var(--gem);
+  background: linear-gradient(160deg, #163042, #1e293b);
+}
+
+.card-modal-box.hazard .flip-front {
+  border-color: var(--danger);
+  background: linear-gradient(160deg, #421818, #241313);
+}
+
+.card-modal-box.artifact .flip-front {
+  border-color: var(--gold);
+  background: linear-gradient(160deg, #453312, #231b0b);
+}
+
+.flip-front .modal-icon {
+  font-size: 3.6rem;
+  margin: 0 0 10px;
+}
+
+.flip-front h2 {
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
 
 /* Leaderboard */
 .leaderboard { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
