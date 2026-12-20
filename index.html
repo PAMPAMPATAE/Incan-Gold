@@ -107,15 +107,30 @@
     </section>
   </div>
 
-  <!-- Card Reveal / Review Modal -->
+ <!-- Card Reveal / Review Modal -->
   <div id="card-modal" class="card-modal hidden" role="dialog" aria-modal="true">
     <div id="card-modal-box" class="card-modal-box">
       <button id="btn-close-modal" class="modal-close" aria-label="Close">✕</button>
-      <div id="modal-badge" class="modal-badge">การ์ดที่เพิ่งเปิด!</div>
-      <div id="modal-icon" class="modal-icon">💎</div>
-      <h2 id="modal-title">สมบัติ</h2>
-      <p id="modal-detail" class="modal-detail"></p>
-      <button id="btn-modal-ok" class="btn btn-primary">ตกลง</button>
+      <div id="modal-badge" class="modal-badge">กำลังเปิดการ์ด...</div>
+
+      <div class="flip-stage">
+        <div id="flip-card-inner" class="flip-card-inner">
+          <!-- Card Back -->
+          <div class="flip-face flip-back">
+            <div class="back-emblem">🏺</div>
+            <div class="back-label">INCAN GOLD</div>
+          </div>
+
+          <!-- Card Front -->
+          <div id="flip-front" class="flip-face flip-front">
+            <div id="modal-icon" class="modal-icon">💎</div>
+            <h2 id="modal-title">สมบัติ</h2>
+          </div>
+        </div>
+      </div>
+
+      <p id="modal-detail" class="modal-detail">รอเปิดการ์ด...</p>
+      <button id="btn-modal-ok" class="btn btn-primary" disabled>ตกลง</button>
     </div>
   </div>
 
