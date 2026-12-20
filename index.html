@@ -68,7 +68,7 @@
       <!-- Hazard Warning Bar -->
       <div id="hazard-tracker" class="hazard-tracker"></div>
 
-      <!-- Active Card Path (wraps without horizontal scroll) -->
+      <!-- Active Card Path -->
       <div class="path-container">
         <div id="temple-path" class="temple-path"></div>
       </div>
@@ -85,6 +85,14 @@
           <button id="btn-continue" class="btn btn-explore">🔦 สำรวจต่อ (Continue)</button>
           <button id="btn-return" class="btn btn-camp">⛺ กลับค่าย (Return)</button>
         </div>
+
+        <div id="reveal-controls" class="reveal-controls hidden">
+          <button id="btn-show-choices" class="btn btn-secondary hidden">👀 เปิดดูตัวเลือกผู้เล่น</button>
+          <button id="btn-reveal-card" class="btn btn-primary hidden">🃏 เปิดการ์ดสมบัติ / กับดัก</button>
+        </div>
+
+        <!-- Hidden until all players choose AND "เปิดดูตัวเลือกผู้เล่น" is pressed -->
+        <div id="choices-summary" class="choices-summary hidden"></div>
 
         <div id="host-controls" class="host-controls hidden">
           <button id="btn-next-round" class="btn btn-primary hidden">เปิดวิหารต่อไป →</button>
@@ -107,7 +115,7 @@
     </section>
   </div>
 
- <!-- Card Reveal / Review Modal -->
+  <!-- Card Reveal / Review Modal -->
   <div id="card-modal" class="card-modal hidden" role="dialog" aria-modal="true">
     <div id="card-modal-box" class="card-modal-box">
       <button id="btn-close-modal" class="modal-close" aria-label="Close">✕</button>
@@ -115,13 +123,11 @@
 
       <div class="flip-stage">
         <div id="flip-card-inner" class="flip-card-inner">
-          <!-- Card Back -->
           <div class="flip-face flip-back">
             <div class="back-emblem">🏺</div>
             <div class="back-label">INCAN GOLD</div>
           </div>
 
-          <!-- Card Front -->
           <div id="flip-front" class="flip-face flip-front">
             <div id="modal-icon" class="modal-icon">💎</div>
             <h2 id="modal-title">สมบัติ</h2>
