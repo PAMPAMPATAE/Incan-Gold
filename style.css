@@ -6,7 +6,7 @@
   --gem: #38bdf8;
   --danger: #ef4444;
   --safe: #22c55e;
-  --revealed-edge: #6b7280;
+  --mystery-edge: #6b7280;
   --text: #f8f5f0;
   --muted: #a89f96;
   --radius: 14px;
@@ -143,21 +143,21 @@ input[type="text"] {
   justify-content: space-between;
   align-items: center;
   text-align: center;
-  border: 2px solid #4a3e34;
+  border: 2px solid var(--mystery-edge);
   background: var(--surface-2);
   cursor: pointer;
   transition: transform 0.14s ease, border-color 0.25s ease;
 }
 .quest-card:hover { transform: translateY(-2px); }
 
-.quest-card.treasure { border-color: var(--gem); background: linear-gradient(160deg, #163042, #1e293b); }
-.quest-card.hazard { border-color: var(--danger); background: linear-gradient(160deg, #421818, #241313); }
-.quest-card.artifact { border-color: var(--gold); background: linear-gradient(160deg, #453312, #231b0b); }
+.quest-card.treasure { background: linear-gradient(160deg, #163042, #1e293b); }
+.quest-card.hazard   { background: linear-gradient(160deg, #421818, #241313); }
+.quest-card.artifact { background: linear-gradient(160deg, #453312, #231b0b); }
 
-/* Grey edge once the card is revealed / known */
-.quest-card.revealed {
-  border-color: var(--revealed-edge);
-}
+/* Keep path edges grey until revealed (or keep grey for clean board) */
+.quest-card.revealed.treasure { border-color: var(--mystery-edge); }
+.quest-card.revealed.hazard   { border-color: var(--mystery-edge); }
+.quest-card.revealed.artifact { border-color: var(--mystery-edge); }
 
 .card-icon { font-size: 1.55rem; line-height: 1; }
 .card-title { font-weight: 700; font-size: 0.76rem; line-height: 1.15; }
@@ -267,7 +267,7 @@ input[type="text"] {
   width: 100%;
   max-width: 340px;
   background: var(--surface);
-  border: 2px solid var(--gold);
+  border: 2px solid var(--mystery-edge);
   border-radius: 18px;
   padding: 24px 22px;
   text-align: center;
@@ -275,14 +275,10 @@ input[type="text"] {
   transition: border-color 0.25s ease;
 }
 
-.card-modal-box.treasure { border-color: var(--gem); }
-.card-modal-box.hazard   { border-color: var(--danger); }
-.card-modal-box.artifact { border-color: var(--gold); }
-
-/* Grey edge on popup & revealed card front once revealed */
-.card-modal-box.is-revealed {
-  border-color: var(--revealed-edge);
-}
+/* Color the popup border ONLY after the flip reveal finishes */
+.card-modal-box.is-revealed.treasure { border-color: var(--gem); }
+.card-modal-box.is-revealed.hazard   { border-color: var(--danger); }
+.card-modal-box.is-revealed.artifact { border-color: var(--gold); }
 
 .modal-close {
   position: absolute;
@@ -330,21 +326,21 @@ input[type="text"] {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  border: 2px solid rgba(245, 185, 66, 0.55);
+  border: 2px solid var(--mystery-edge);
   transition: border-color 0.25s ease;
 }
 
 .flip-back {
   background:
-    radial-gradient(circle at center, rgba(245, 185, 66, 0.22), transparent 65%),
+    radial-gradient(circle at center, rgba(156, 163, 175, 0.16), transparent 65%),
     repeating-linear-gradient(
       45deg,
-      #2b2117,
-      #2b2117 10px,
-      #1f1710 10px,
-      #1f1710 20px
+      #27272a,
+      #27272a 10px,
+      #1c1917 10px,
+      #1c1917 20px
     );
-  box-shadow: inset 0 0 0 2px rgba(245, 185, 66, 0.25);
+  box-shadow: inset 0 0 0 2px rgba(156, 163, 175, 0.2);
 }
 
 .back-emblem {
@@ -357,7 +353,7 @@ input[type="text"] {
   font-size: 0.78rem;
   letter-spacing: 0.18em;
   font-weight: 800;
-  color: var(--gold);
+  color: #d1d5db;
 }
 
 .flip-front {
@@ -366,23 +362,19 @@ input[type="text"] {
 }
 
 .card-modal-box.treasure .flip-front {
-  border-color: var(--gem);
   background: linear-gradient(160deg, #163042, #1e293b);
 }
-
 .card-modal-box.hazard .flip-front {
-  border-color: var(--danger);
   background: linear-gradient(160deg, #421818, #241313);
 }
-
 .card-modal-box.artifact .flip-front {
-  border-color: var(--gold);
   background: linear-gradient(160deg, #453312, #231b0b);
 }
 
-.card-modal-box.is-revealed .flip-front {
-  border-color: var(--revealed-edge);
-}
+/* Color the flipped card front border ONLY after reveal */
+.card-modal-box.is-revealed.treasure .flip-front { border-color: var(--gem); }
+.card-modal-box.is-revealed.hazard   .flip-front { border-color: var(--danger); }
+.card-modal-box.is-revealed.artifact .flip-front { border-color: var(--gold); }
 
 .flip-front .modal-icon {
   font-size: 3.6rem;
