@@ -23,7 +23,7 @@ export function openCardModal(
   const detail = document.getElementById("modal-detail");
   const okBtn = document.getElementById("btn-modal-ok");
 
-  // Reset animations
+  // Reset animations and revealed state
   box.className = `card-modal-box ${card.type}`;
   flipInner.classList.remove("is-flipped");
   flipInner.style.transition = "none";
@@ -60,6 +60,7 @@ export function openCardModal(
     badge.textContent = "ทบทวนการ์ดบนทาง";
     detail.classList.remove("is-hidden-detail");
     okBtn.disabled = false;
+    box.classList.add("is-revealed");
     flipInner.classList.add("is-flipped");
     return;
   }
@@ -82,6 +83,7 @@ export function openCardModal(
       setTimeout(() => {
         badge.textContent = "การ์ดที่เพิ่งเปิด!";
         detail.classList.remove("is-hidden-detail");
+        box.classList.add("is-revealed");
         okBtn.disabled = false;
         if (typeof onRevealComplete === "function") {
           onRevealComplete();
@@ -159,13 +161,13 @@ export function renderGameBoard(room, myPlayerId, animatedCardIds = new Set()) {
     .map(([name, count]) => `<span class="hazard-badge">⚠️ ${name}: ${count}/2</span>`)
     .join("");
 
-  // Cards on path
+  // Cards on path (grey revealed edge once known)
   document.getElementById("temple-path").innerHTML = room.path
     .map((c, idx) => {
       const animClass = animatedCardIds.has(c.id) ? getHazardAnimClass(c) : "";
       if (c.type === "treasure") {
         return `
-          <div class="quest-card treasure ${animClass}" data-index="${idx}" title="คลิกเพื่อดูรายละเอียด">
+          <div class="quest-card treasure revealed ${animClass}" data-index="${idx}" title="คลิกเพื่อดูรายละเอียด">
             <div class="card-title">สมบัติ</div>
             <div class="card-icon">💎</div>
             <div class="card-title">${c.value} เม็ด</div>
@@ -174,7 +176,7 @@ export function renderGameBoard(room, myPlayerId, animatedCardIds = new Set()) {
       }
       if (c.type === "artifact") {
         return `
-          <div class="quest-card artifact ${animClass}" data-index="${idx}" title="คลิกเพื่อดูรายละเอียด">
+          <div class="quest-card artifact revealed ${animClass}" data-index="${idx}" title="คลิกเพื่อดูรายละเอียด">
             <div class="card-title">${c.name}</div>
             <div class="card-icon">${c.icon}</div>
             <div class="card-title">${c.value} แต้ม</div>
@@ -182,7 +184,7 @@ export function renderGameBoard(room, myPlayerId, animatedCardIds = new Set()) {
           </div>`;
       }
       return `
-        <div class="quest-card hazard ${animClass}" data-index="${idx}" title="คลิกเพื่อดูรายละเอียด">
+        <div class="quest-card hazard revealed ${animClass}" data-index="${idx}" title="คลิกเพื่อดูรายละเอียด">
           <div class="card-title">กับดัก</div>
           <div class="card-icon">${c.icon}</div>
           <div class="card-title">${c.name}</div>
