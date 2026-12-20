@@ -10,21 +10,25 @@ export function showView(viewId) {
   document.getElementById(viewId).classList.remove("hidden");
 }
 
-export function openCardModal(card, { isReplay = false, isDuplicateHazard = false } = {}) {
+export function openCardModal(
+  card,
+  { isReplay = false, isDuplicateHazard = false, onRevealComplete = null } = {}
+) {
   const modal = document.getElementById("card-modal");
   const box = document.getElementById("card-modal-box");
+  const flipInner = document.getElementById("flip-card-inner");
   const badge = document.getElementById("modal-badge");
   const icon = document.getElementById("modal-icon");
   const title = document.getElementById("modal-title");
   const detail = document.getElementById("modal-detail");
+  const okBtn = document.getElementById("btn-modal-ok");
 
+  // Reset animations
   box.className = `card-modal-box ${card.type}`;
-  if (card.type === "hazard" && card.hazardType) {
-    box.classList.add(`modal-anim-${card.hazardType}`);
-  }
+  flipInner.classList.remove("is-flipped");
+  flipInner.style.transition = "none";
 
-  badge.textContent = isReplay ? "ทบทวนการ์ดบนทาง" : "การ์ดที่เพิ่งเปิด!";
-
+  // Populate front face
   if (card.type === "treasure") {
     icon.textContent = "💎";
     title.textContent = `สมบัติ ${card.value} เม็ด`;
@@ -47,6 +51,44 @@ export function openCardModal(card, { isReplay = false, isDuplicateHazard = fals
   }
 
   modal.classList.remove("hidden");
+
+  // Force reflow so the card back renders before flipping
+  void flipInner.offsetWidth;
+  flipInner.style.transition = "";
+
+  if (isReplay) {
+    badge.textContent = "ทบทวนการ์ดบนทาง";
+    detail.classList.remove("is-hidden-detail");
+    okBtn.disabled = false;
+    flipInner.classList.add("is-flipped");
+    return;
+  }
+
+  // Show card back first, then flip to reveal
+  badge.textContent = "ทุกคนเลือกครบแล้ว! กำลังเปิดการ์ด...";
+  detail.classList.add("is-hidden-detail");
+  okBtn.disabled = true;
+
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      flipInner.classList.add("is-flipped");
+
+      if (card.type === "hazard" && card.hazardType) {
+        setTimeout(() => {
+          box.classList.add(`modal-anim-${card.hazardType}`);
+        }, 280);
+      }
+
+      setTimeout(() => {
+        badge.textContent = "การ์ดที่เพิ่งเปิด!";
+        detail.classList.remove("is-hidden-detail");
+        okBtn.disabled = false;
+        if (typeof onRevealComplete === "function") {
+          onRevealComplete();
+        }
+      }, 650);
+    }, 550);
+  });
 }
 
 export function closeCardModal() {
