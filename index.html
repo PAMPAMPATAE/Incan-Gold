@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Incan Gold (ขุมทรัพย์อินคา) — Online Multiplayer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">🏺 Incan Gold</div>
+      <div id="room-info" class="room-info hidden">
+        <span>ห้อง: <strong id="display-room-code"></strong></span>
+        <button id="btn-copy-code" class="btn-small">คัดลอก</button>
+        <button id="btn-leave-room" class="btn-small btn-danger">ออกจากห้อง</button>
+      </div>
+    </header>
+
+    <!-- Lobby View -->
+    <section id="view-lobby" class="view">
+      <div class="card-panel lobby-box">
+        <h1>🏺 ขุมทรัพย์อินคา</h1>
+        <p class="subtitle">Incan Gold — เกมวัดดวงสำรวจวิหาร (3–8 ผู้เล่น)</p>
+
+        <div class="form-group">
+          <label for="input-name">ชื่อผู้เล่น</label>
+          <input type="text" id="input-name" placeholder="ใส่ชื่อของคุณ..." maxlength="16" />
+        </div>
+
+        <div class="lobby-actions">
+          <button id="btn-create-room" class="btn btn-primary">สร้างห้องใหม่</button>
+          <div class="divider">หรือ</div>
+          <div class="join-row">
+            <input type="text" id="input-room-code" placeholder="รหัสห้อง (เช่น ABCD)" maxlength="6" />
+            <button id="btn-join-room" class="btn btn-secondary">เข้าห้อง</button>
+          </div>
+        </div>
+        <p id="lobby-error" class="error-text"></p>
+      </div>
+    </section>
+
+    <!-- Waiting Room View -->
+    <section id="view-waiting" class="view hidden">
+      <div class="card-panel waiting-box">
+        <h2>รอผู้เล่นเข้าห้อง (<span id="waiting-count">0</span>/8)</h2>
+        <div id="waiting-player-list" class="player-grid"></div>
+
+        <div class="waiting-controls">
+          <button id="btn-add-bot" class="btn btn-secondary hidden">+ เพิ่มบอท AI</button>
+          <button id="btn-start-game" class="btn btn-primary hidden">เริ่มเกม!</button>
+          <p id="waiting-status" class="subtitle">รอหัวหน้าห้องกดเริ่มเกม...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Board View -->
+    <section id="view-game" class="view hidden">
+      <!-- Round & Deck Bar -->
+      <div class="status-bar">
+        <div class="stat">🏛️ วิหารที่: <strong id="game-round">1</strong> / 5</div>
+        <div class="stat">🃏 กองการ์ดเหลือ: <strong id="deck-count">31</strong></div>
+        <div class="stat">💎 สมบัติบนทาง: <strong id="path-leftover">0</strong></div>
+        <div class="stat">🗿 วัตถุโบราณบนทาง: <strong id="path-artifacts">0</strong></div>
+      </div>
+
+      <!-- Hazard Warning Bar -->
+      <div id="hazard-tracker" class="hazard-tracker"></div>
+
+      <!-- Active Card Path -->
+      <div class="path-container">
+        <div id="temple-path" class="temple-path"></div>
+      </div>
+
+      <!-- Announcement Log -->
+      <div id="game-message" class="game-message">กำลังเตรียมวิหาร...</div>
+
+      <!-- Players Overview -->
+      <div id="game-players" class="players-strip"></div>
+
+      <!-- Bottom Action Bar -->
+      <div class="action-bar">
+        <div id="decision-panel" class="decision-panel hidden">
+          <button id="btn-continue" class="btn btn-explore">🔦 สำรวจต่อ (Continue)</button>
+          <button id="btn-return" class="btn btn-camp">⛺ กลับค่าย (Return)</button>
+        </div>
+
+        <div id="host-controls" class="host-controls hidden">
+          <button id="btn-next-round" class="btn btn-primary hidden">เปิดวิหารต่อไป →</button>
+          <button id="btn-finish-game" class="btn btn-primary hidden">สรุปผลคะแนน 🏆</button>
+        </div>
+        <p id="decision-status" class="decision-status"></p>
+      </div>
+    </section>
+
+    <!-- Game Over View -->
+    <section id="view-gameover" class="view hidden">
+      <div class="card-panel gameover-box">
+        <h1>🏆 สรุปผลคะแนน</h1>
+        <div id="leaderboard" class="leaderboard"></div>
+        <div class="gameover-actions">
+          <button id="btn-play-again" class="btn btn-primary hidden">เล่นอีกครั้ง</button>
+          <button id="btn-back-lobby" class="btn btn-secondary">กลับหน้าหลัก</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
