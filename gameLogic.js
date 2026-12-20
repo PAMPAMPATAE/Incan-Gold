@@ -55,6 +55,7 @@ export function createInitialGameState(players) {
     path: [],
     removedHazards,
     players: resetPlayers,
+    lastChoices: [],
     message: "เปิดวิหารที่ 1! กดสำรวจต่อหรือกลับค่าย"
   };
 
@@ -86,9 +87,21 @@ export function prepareRoundDeck(roundNumber, removedHazards) {
   return shuffle([...deck, ...artifactsToAdd]);
 }
 
+export function prepareChoicesReveal(state) {
+  return {
+    ...state,
+    phase: "revealingChoices",
+    message: "ทุกคนเลือกครบแล้ว! กดปุ่มเพื่อดูตัวเลือกของผู้เล่น"
+  };
+}
+
 export function revealNextCard(state) {
   if (state.deck.length === 0) {
-    return { ...state, phase: "roundEnd", message: "การ์ดหมดวิหารแล้ว! ทุกคนกลับค่ายอย่างปลอดภัย" };
+    return {
+      ...state,
+      phase: "roundEnd",
+      message: "การ์ดหมดวิหารแล้ว! ทุกคนกลับค่ายอย่างปลอดภัย"
+    };
   }
 
   const nextCard = state.deck.shift();
@@ -138,8 +151,16 @@ export function revealNextCard(state) {
 }
 
 export function resolveTurnDecisions(state) {
-  const leaving = state.players.filter((p) => p.inTemple && p.decision === "return");
-  const staying = state.players.filter((p) => p.inTemple && p.decision === "continue");
+  const activeBeforeExit = state.players.filter((p) => p.inTemple);
+  state.lastChoices = activeBeforeExit.map((p) => ({
+    id: p.id,
+    name: p.name,
+    isBot: Boolean(p.isBot),
+    decision: p.decision || "continue"
+  }));
+
+  const leaving = activeBeforeExit.filter((p) => p.decision === "return");
+  const staying = activeBeforeExit.filter((p) => p.decision === "continue");
 
   if (leaving.length > 0) {
     let totalLeftover = 0;
@@ -181,13 +202,19 @@ export function resolveTurnDecisions(state) {
     });
   }
 
+  staying.forEach((p) => {
+    p.decision = null;
+  });
+
   if (staying.length === 0) {
     state.phase = "roundEnd";
     state.message = `ผู้เล่นทุกคนกลับค่ายอย่างปลอดภัย! จบวิหารที่ ${state.round}`;
     return state;
   }
 
-  return revealNextCard(state);
+  state.phase = "revealingCard";
+  state.message = "ดูตัวเลือกครบแล้ว! กดเปิดการ์ดสมบัติหรือกับดักใบถัดไป";
+  return state;
 }
 
 export function startNextRound(state) {
@@ -201,6 +228,7 @@ export function startNextRound(state) {
 
   state.round = nextRound;
   state.path = [];
+  state.lastChoices = [];
   state.deck = prepareRoundDeck(nextRound, state.removedHazards);
   state.players.forEach((p) => {
     p.roundGems = 0;
