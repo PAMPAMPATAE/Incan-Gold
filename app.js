@@ -1,6 +1,14 @@
 import { db, doc, setDoc, getDoc, updateDoc, onSnapshot } from "./firebase.js";
 import { createInitialGameState, resolveTurnDecisions, startNextRound } from "./gameLogic.js";
-import { showView, renderWaitingRoom, renderGameBoard, renderGameOver } from "./ui.js";
+import {
+  showView,
+  renderWaitingRoom,
+  renderGameBoard,
+  renderGameOver,
+  openCardModal,
+  closeCardModal,
+  bindCardModalEvents
+} from "./ui.js";
 
 let currentRoomCode = null;
 let myPlayerId = localStorage.getItem("incan_player_id") || "p_" + Math.random().toString(36).slice(2, 9);
@@ -8,6 +16,10 @@ localStorage.setItem("incan_player_id", myPlayerId);
 
 let unsubscribe = null;
 let latestRoom = null;
+let lastSeenCardKey = null;
+let modalAutoCloseTimer = null;
+
+bindCardModalEvents(() => latestRoom?.path || []);
 
 function generateRoomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -27,6 +39,10 @@ function showError(msg) {
 function subscribeToRoom(roomCode) {
   if (unsubscribe) unsubscribe();
   currentRoomCode = roomCode;
+  lastSeenCardKey = null;
+  clearTimeout(modalAutoCloseTimer);
+  closeCardModal();
+
   document.getElementById("display-room-code").textContent = roomCode;
   document.getElementById("room-info").classList.remove("hidden");
 
@@ -40,16 +56,39 @@ function subscribeToRoom(roomCode) {
       renderWaitingRoom(latestRoom, myPlayerId);
     } else if (latestRoom.status === "playing") {
       showView("view-game");
-      renderGameBoard(latestRoom, myPlayerId);
+
+      const path = latestRoom.path || [];
+      const newestCard = path[path.length - 1];
+      const cardKey = newestCard ? `${latestRoom.round}-${path.length}-${newestCard.id}` : null;
+      const animatedIds = new Set();
+
+      if (newestCard && cardKey !== lastSeenCardKey) {
+        lastSeenCardKey = cardKey;
+        if (newestCard.type === "hazard") animatedIds.add(newestCard.id);
+
+        const priorSameHazard =
+          newestCard.type === "hazard" &&
+          path.slice(0, -1).some((c) => c.type === "hazard" && c.hazardType === newestCard.hazardType);
+
+        openCardModal(newestCard, { isReplay: false, isDuplicateHazard: priorSameHazard });
+
+        clearTimeout(modalAutoCloseTimer);
+        if (newestCard.type !== "hazard") {
+          modalAutoCloseTimer = setTimeout(() => closeCardModal(), 2200);
+        }
+      }
+
+      renderGameBoard(latestRoom, myPlayerId, animatedIds);
       handleHostAutomation(latestRoom);
     } else if (latestRoom.status === "finished") {
+      clearTimeout(modalAutoCloseTimer);
+      closeCardModal();
       showView("view-gameover");
       renderGameOver(latestRoom, myPlayerId);
     }
   });
 }
 
-// Host automatically picks decisions for AI bots and resolves turns when everyone is ready
 async function handleHostAutomation(room) {
   if (room.hostId !== myPlayerId || room.phase !== "deciding") return;
 
@@ -79,7 +118,6 @@ async function handleHostAutomation(room) {
   }
 }
 
-// Event Listeners
 document.getElementById("btn-create-room").addEventListener("click", async () => {
   showError("");
   const roomCode = generateRoomCode();
@@ -163,6 +201,9 @@ function leaveToLobby() {
   unsubscribe = null;
   currentRoomCode = null;
   latestRoom = null;
+  lastSeenCardKey = null;
+  clearTimeout(modalAutoCloseTimer);
+  closeCardModal();
   document.getElementById("room-info").classList.add("hidden");
   showView("view-lobby");
 }
